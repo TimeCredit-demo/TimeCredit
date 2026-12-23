@@ -148,9 +148,9 @@
       <a class="btn secondary" href="pricing.html">Compare plans</a>
     </div>
     <div class="grid grid-3" style="margin-top:24px">
-      <div class="card price-card"><h3>Free</h3><div class="price">RM0</div><p class="muted">Earn and spend credits, track invoices, cash check.</p></div>
-      <div class="card price-card featured"><span class="popular-pill">Most popular</span><h3>Premium</h3><div class="price">RM59<small> /month per business</small></div><p class="muted">Adds cash-flow forecast, invoice reminders, reports and downloads.</p></div>
-      <div class="card price-card"><h3>Business Pro</h3><div class="price">RM119<small> /month per business</small></div><p class="muted">Adds supplier comparison, late-payment test, team access, accounting sync and priority support.</p></div>
+      <div class="card price-card plan-open" data-plan-info="free" role="button" tabindex="0" aria-haspopup="dialog"><h3>Free</h3><div class="price">RM0</div><p class="muted">Earn and spend credits, track invoices, cash check.</p></div>
+      <div class="card price-card featured plan-open" data-plan-info="premium" role="button" tabindex="0" aria-haspopup="dialog"><span class="popular-pill">Most popular</span><h3>Premium</h3><div class="price">RM59<small> /month per business</small></div><p class="muted">Adds cash-flow forecast, invoice reminders, reports and downloads.</p></div>
+      <div class="card price-card plan-open" data-plan-info="pro" role="button" tabindex="0" aria-haspopup="dialog"><h3>Business Pro</h3><div class="price">RM119<small> /month per business</small></div><p class="muted">Adds supplier comparison, late-payment test, team access, accounting sync and priority support.</p></div>
     </div>
     <p class="muted small" style="margin-top:16px">When an extension is approved, TimeCredit takes a redemption fee of 8% of the credits' RM value (minimum RM5) from the credits the supplier receives. The SME pays nothing extra. There's no commission on early payments.</p>
   </div>
@@ -180,6 +180,31 @@
       document.getElementById('demo-rm').textContent = `${TC.util.fmtRM(bal.available / 1000)} value · usable with participating suppliers`;
     }
   } catch (e) { /* keep the numbers written in the page */ }
+
+  // Pricing teaser: click a plan card to open a short pop-up of what the plan includes (same points as pricing.html).
+  const PLAN_INFO = {
+    free: { name: 'Free', price: 'RM0', intro: 'For trying TimeCredit with your suppliers.', points: [
+      'Earn credits on verified early payments', 'Spend credits for extra time with other suppliers', 'Transaction history',
+      'Track cash, invoices and upcoming bills', 'Cash check before paying early'] },
+    premium: { name: 'Premium', price: 'RM59<small> /month per business</small>', intro: 'For SMEs planning cash flow week to week.', points: [
+      'Everything in Free', 'Cash-flow forecast', 'Automatic invoice reminders', 'Detailed financial reports', 'Downloadable transaction records'] },
+    pro: { name: 'Business Pro', price: 'RM119<small> /month per business</small>', intro: 'For growing teams with many suppliers.', points: [
+      'Everything in Premium', 'Compare supplier payment patterns', '“What if a customer pays late” test',
+      'Team member access permissions', 'Sync with AutoCount or SQL Account', 'Priority support'] },
+  };
+  async function openPlan(key) {
+    const p = PLAN_INFO[key];
+    const go = await TC.ui.modal({
+      title: p.name,
+      body: `<div class="plan-pop-price">${p.price}</div><p class="muted small" style="margin:4px 0 10px">${p.intro}</p><ul class="plan-pop-list">${p.points.map((x) => `<li>${x}</li>`).join('')}</ul>`,
+      actions: [{ label: 'Close', cls: 'secondary', value: false }, { label: 'Learn more', value: true }],
+    });
+    if (go) location.href = 'pricing.html';
+  }
+  document.querySelectorAll('[data-plan-info]').forEach((c) => {
+    c.addEventListener('click', () => openPlan(c.dataset.planInfo));
+    c.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openPlan(c.dataset.planInfo); } });
+  });
 
   // One glow layer behind the whole page. Each soft blob sits next to the part of the page it
   // belongs to, and is kept small enough to fade out before the header or footer.

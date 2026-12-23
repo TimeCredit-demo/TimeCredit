@@ -550,3 +550,9 @@ body.landing { position: relative; background: #fff; }
 /* Request extra time: credit shortfall breakdown (app/extend.html) */
 .short-box { margin-top: 8px; padding: 10px 12px; background: rgba(255, 255, 255, .6); border-radius: 8px; display: grid; gap: 4px; color: var(--text); }
 .short-box .short-total { border-top: 1px solid rgba(15, 23, 42, .1); padding-top: 6px; margin-top: 2px; }
+/* Home pricing teaser: clickable plan cards and their pop-up */
+.price-card.plan-open { cursor: pointer; }
+.price-card.plan-open:focus-visible { outline: 3px solid #93C5FD; outline-offset: 2px; }
+.plan-pop-price { font-size: 1.6rem; font-weight: 800; color: var(--text); }
+.plan-pop-price small { font-size: .85rem; color: var(--muted); font-weight: 500; }
+.plan-pop-list { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
