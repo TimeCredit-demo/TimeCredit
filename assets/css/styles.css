@@ -280,9 +280,12 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .steps .sep { color: var(--line); }
 
 /* Locked */
-.locked { position: relative; overflow: hidden; }
+/* The blurred preview and the lock message share one grid cell, so the card is always tall enough
+   for whichever is taller and the message is never cut off (short previews used to clip it). */
+.locked { position: relative; overflow: hidden; display: grid; }
+.locked > .locked-body, .locked > .locked-over { grid-area: 1 / 1; min-width: 0; }
 .locked .locked-body { filter: blur(3px); opacity: .5; pointer-events: none; user-select: none; }
-.locked .locked-over { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; padding: 20px; background: rgba(255, 255, 255, .55); }
+.locked .locked-over { position: relative; margin: -20px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; padding: 20px; background: rgba(255, 255, 255, .55); }
 .locked .locked-over b { color: var(--text); }
 
 /* Modal */
