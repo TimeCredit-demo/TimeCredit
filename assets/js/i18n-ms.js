@@ -865,7 +865,7 @@
     [`Credits added`, `Kredit ditambah`],
     [`New due date: <0>{0}</0>`, `Tarikh akhir bayaran baharu: <0>{0}</0>`],
     [`Your agreement with {0}`, `Perjanjian anda dengan {0}`],
-    [`Extension requests are subject to supplier approval based on the agreed terms and limits.`, `Permintaan lanjutan tertakluk kepada kelulusan pembekal berdasarkan terma dan had yang dipersetujui.`], `Dalam had ini (dan di bawah had keseluruhan pembekal), permintaan diluluskan serta-merta. Melebihi had ini, pembekal yang membuat keputusan.`],
+    [`Extension requests are subject to supplier approval based on the agreed terms and limits.`, `Permintaan lanjutan tertakluk kepada kelulusan pembekal berdasarkan terma dan had yang dipersetujui.`],
     [`Credits needed`, `Kredit diperlukan`],
     [`{0} invoice × {1} days`, `Invois {0} × {1} hari`],
     [`{0} invoice × {1} day`, `Invois {0} × {1} hari`],
