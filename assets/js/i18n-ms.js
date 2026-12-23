@@ -123,7 +123,7 @@
     [`Approve or decline requests that go beyond your limits`, `Luluskan atau tolak permintaan yang melebihi had anda`],
     [`Receive credits for every extension you give, then keep them or cash out to your bank`, `Terima kredit bagi setiap lanjutan yang anda beri, kemudian simpan atau tunaikan ke bank anda`],
     [`{0}-month agreements with each SME, signed in the app`, `Perjanjian {0} bulan dengan setiap SME, ditandatangani dalam aplikasi`],
-    [`Start free. Upgrade when you need forecasts.`, `Mula secara percuma. Naik taraf apabila anda memerlukan ramalan.`],
+    [`Start free! Upgrade when you need forecasts.`, `Mula secara percuma! Naik taraf apabila anda memerlukan ramalan.`],
     [`Compare plans`, `Bandingkan pelan`],
     [`Earn and spend credits, track invoices, cash check.`, `Peroleh dan guna kredit, jejak invois, semakan tunai.`],
     [`{0}<0>/month per business</0>`, `{0}<0>/bulan setiap perniagaan</0>`],
