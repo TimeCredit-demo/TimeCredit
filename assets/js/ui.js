@@ -10,9 +10,18 @@ TC.ui = (function () {
 
   const LOGO_SVG = `<svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="12" fill="#1D4ED8"/><circle cx="14" cy="14" r="9" fill="#fff"/><path d="M14 8.5V14l3.8 2.6" stroke="#1D4ED8" stroke-width="2.2" stroke-linecap="round" fill="none"/><circle cx="21.5" cy="6.5" r="3.2" fill="#16A34A" stroke="#fff" stroke-width="1.5"/></svg>`;
 
-  function brand(href) {
-    return `<a class="brand" href="${href}">${LOGO_SVG}<span>Time<b>Credit</b></span></a>`;
+  // Company logo (assets/img/logo.png). Clicking it always goes to the home page.
+  function brand() {
+    return `<a class="brand" href="${ROOT()}index.html" aria-label="TimeCredit home"><img class="brand-logo" src="${ROOT()}assets/img/logo.png" alt="TimeCredit" width="828" height="248"></a>`;
   }
+
+  // Browser tab icon on every page: the logo's icon.
+  (function addFavicon() {
+    if (document.querySelector('link[rel="icon"]')) return;
+    const l = document.createElement('link');
+    l.rel = 'icon'; l.type = 'image/png'; l.href = ROOT() + 'assets/img/logo-mark.png';
+    document.head.appendChild(l);
+  })();
 
   /* ---------------------------------------------------------------- header */
   function publicHeader(active) {
@@ -23,7 +32,7 @@ TC.ui = (function () {
       ? `<a class="btn sm" href="${r}${dashboardPath(me)}">Go to dashboard</a>`
       : `${link('login.html', 'Log in', 'login')}<a class="btn sm" href="${r}register.html">Get started free</a>`;
     return `<header class="site-header"><div class="container">
-      ${brand(r + 'index.html')}
+      ${brand()}
       <button class="nav-toggle" aria-label="Menu" data-nav-toggle>☰</button>
       <nav class="nav">
         ${link('index.html#how', 'How it works', 'how')}
@@ -48,7 +57,7 @@ TC.ui = (function () {
     const otherId = me.id === 'sme_sarah' ? 'sup_susu' : 'sme_sarah';
     const other = { id: otherId, label: `${S.biz(otherId).name}, ${otherId === 'sup_susu' ? 'supplier' : 'SME'}` };
     return `<header class="site-header"><div class="container">
-      ${brand(r + dashboardPath(me))}
+      ${brand()}
       <button class="nav-toggle" aria-label="Menu" data-nav-toggle>☰</button>
       <nav class="nav">
         ${links.join('')}
@@ -77,7 +86,7 @@ TC.ui = (function () {
     return `<footer class="site-footer"><div class="container">
       <div class="cols">
         <div style="max-width:340px">
-          <div class="row" style="margin-bottom:8px"><span style="color:#fff;font-weight:800;font-size:1.1rem">TimeCredit</span></div>
+          <a class="footer-brand" href="${r}index.html" aria-label="TimeCredit home"><img src="${r}assets/img/logo-mark.png" alt="" width="287" height="248"><span>Time<b>Credit</b></span></a>
           <div>Pay early today. Get extra time when you need it.</div>
           <div class="small" style="margin-top:6px;color:#94A3B8">Student prototype · Selangor, Malaysia</div>
         </div>

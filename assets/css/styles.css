@@ -83,6 +83,11 @@ small, .small { font-size: .85rem; }
 .site-header .container { display: flex; align-items: center; gap: 20px; min-height: 64px; }
 .brand { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; color: var(--text); font-weight: 800; font-size: 1.2rem; letter-spacing: -.01em; }
 .brand svg { flex: none; }
+.brand-logo { display: block; height: 48px; width: auto; }
+@media (max-width: 600px) { .brand-logo { height: 40px; } }
+.footer-brand { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 8px; text-decoration: none; color: #fff; font-weight: 800; font-size: 1.4rem; letter-spacing: -.01em; }
+.footer-brand img { height: 38px; width: auto; }
+.footer-brand b { color: #60A5FA; }
 .brand span b { color: var(--blue); }
 .nav { display: flex; gap: 4px; align-items: center; margin-left: auto; flex-wrap: wrap; }
 .nav a { text-decoration: none; color: var(--text-2); padding: 8px 12px; border-radius: 8px; font-weight: 500; font-size: .95rem; }
