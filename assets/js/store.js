@@ -24,7 +24,6 @@ TC.store = (function () {
     'Either side: the other business stops trading, is wound up or is struck off by SSM.',
     'Supplier: the SME repeatedly misses agreed due dates.',
     'SME: the supplier repeatedly fails to honour approved extensions.',
-    'Either side: 30 days’ written notice, after the first 3 months.',
   ];
   const RELATED = {
     sugar: ['flour', 'packaging', 'chocolate'],
