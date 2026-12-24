@@ -91,7 +91,7 @@
     [`Pay a supplier early`, `Bayar awal kepada pembekal`],
     [`Scan the supplier's invoice, pick a date before it's due and pay by FPX B2B. A cash check warns you first if paying early would leave too little for upcoming bills.`, `Imbas invois pembekal, kemudian bayar awal melalui FPX B2B sebelum tarikh akhir bayaran invois. Semakan tunai memberi amaran dahulu jika bayar awal akan meninggalkan terlalu sedikit untuk bil akan datang.`],
     [`Earn Time Credits`, `Peroleh Time Credits`],
-    [`You earn <0>{0} credit for every {1} paid, for each day early</0>. The supplier funds the reward from the payment. {2} credits are worth {3}.`, `Anda memperoleh <0>{0} kredit bagi setiap {1} yang dibayar, untuk setiap hari lebih awal</0>. Pembekal membiayai ganjaran daripada bayaran itu. {2} kredit bernilai {3}.`],
+    [`Pay early and earn <0>{0}% of the amount paid for each day early</0>, as Time Credits. Pay {1} {2} days early and you earn <1>{3} ({4} credits)</1>. The supplier funds this by receiving {5} instead of {6}.`, `Bayar awal dan peroleh <0>{0}% daripada amaun dibayar untuk setiap hari lebih awal</0>, dalam bentuk Time Credits. Bayar {1} {2} hari lebih awal dan anda memperoleh <1>{3} ({4} kredit)</1>. Pembekal membiayai ganjaran ini dengan menerima {5} dan bukannya {6}.`],
     [`Get extra time elsewhere`, `Dapatkan masa tambahan di tempat lain`],
     [`Short on cash later? Spend credits to ask a <0>different</0> participating supplier for extra days. Within your agreement, it's approved instantly.`, `Kekurangan tunai kemudian? Gunakan kredit untuk meminta hari tambahan daripada pembekal menyertai yang <0>lain</0>. Dalam had perjanjian anda, ia diluluskan serta-merta.`],
     [`Worked example`, `Contoh pengiraan`],
@@ -99,7 +99,9 @@
     [`Spend`, `Guna`],
     [`{0} pays a <0>{1}</0> invoice to {2} <1>{3} days early</1>.`, `{0} membayar invois <0>{1}</0> kepada {2} <1>{3} hari lebih awal</1>.`],
     [`Scan the supplier's invoice and pay it today by FPX B2B, before it's due. A cash check warns you first if paying early would leave too little for upcoming bills.`, `Imbas invois pembekal dan bayar hari ini melalui FPX B2B, sebelum tarikh akhir bayaran invois. Semakan tunai memberi amaran dahulu jika bayar awal akan meninggalkan terlalu sedikit untuk bil akan datang.`],
+    // Two entries: "Sarah" is only recognised as a name once the demo data has been saved in the browser (from the second visit on).
     [`The {0} is the reward {1} gives Sarah for paying early.`, `{0} itu ialah ganjaran yang diberikan oleh {1} kepada Sarah kerana bayar awal.`],
+    [`The {0} is the reward {1} gives {2} for paying early.`, `{0} itu ialah ganjaran yang diberikan oleh {1} kepada {2} kerana bayar awal.`],
     [`Credits earned:`, `Kredit diperoleh:`],
     [`Credits needed:`, `Kredit diperlukan:`],
     [`Credits earned: {0} × {1} = <0>{2} TC</0> ({3})`, `Kredit diperoleh: {0} × {1} = <0>{2} TC</0> ({3})`],
