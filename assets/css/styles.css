@@ -247,8 +247,8 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .planner .col.unpaid h3 { color: #991B1B; }
 .prow { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid rgba(15, 23, 42, .08); }
 .prow:first-of-type { border-top: 0; }
-.prow a { color: var(--text); font-weight: 600; text-decoration: none; }
-.prow a:hover { text-decoration: underline; }
+.prow a:not(.btn) { color: var(--text); font-weight: 600; text-decoration: none; }
+.prow a:not(.btn):hover { text-decoration: underline; }
 .bar { height: 6px; background: rgba(15, 23, 42, .08); border-radius: 999px; overflow: hidden; margin-top: 4px; }
 .bar > span { display: block; height: 100%; background: var(--green); }
 .bar.red > span { background: var(--red); }
