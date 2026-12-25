@@ -193,6 +193,7 @@ const dayShort = (iso) => u.fmtDate(iso).slice(0, 5);
 const signedRM = (n) => (n > 0 ? '+' : '') + u.fmtRM(n);
 const WARN_ICON = '<svg class="cb-warn" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 2.5 20h19L12 3.5Z"/><path d="M12 10v4.5M12 17.4v.1"/></svg>';
 const OK_ICON = '<svg class="cb-warn" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12.3 2.8 2.7L16 9.5"/></svg>';
+const LOCK_ICON = '<svg class="cb-lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>';
 let cashDays = []; // what each box in the 30-day strip shows on hover or tap
 
 function renderCash() {
@@ -218,10 +219,12 @@ function renderCash() {
   });
 
   const levelOf = (balance) => (balance < 0 ? 'red' : balance < buffer ? 'amber' : 'green');
+
   const firstAmber = outlook.series.find((p) => p.balance < buffer);
   const status = outlook.level === 'red' ? ['red', WARN_ICON, me.cash >= 0 && firstShort ? `Cash runs out on ${u.fmtDate(firstShort.date)} (${u.esc(firstShort.name)})` : 'Your cash is already below zero']
     : outlook.level === 'amber' ? ['amber', WARN_ICON, `Below safety buffer from ${u.fmtDate(firstAmber ? firstAmber.date : outlook.lowestDate)}`]
       : ['green', OK_ICON, `No shortfall in the next ${CASH_DAYS} days`];
+  const canForecast = S.hasFeature(me, 'forecast');
 
   /* 30-day strip */
   const LEVEL_TEXT = { green: 'At or above safety buffer', amber: 'Below safety buffer', red: 'Below zero' };
@@ -273,10 +276,12 @@ function renderCash() {
   hideDay();
   panel('cash').innerHTML = `
     <div class="card cb-summary">
-      <div class="cb-cell"><div class="cb-line"><span class="stat-label">Cash in bank</span><button type="button" class="cb-update" id="edit-cash"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4L3.5 9.5M3.5 4.5v5h5M4 13a8 8 0 0 0 14.3 4l2.2-2.5M20.5 19.5v-5h-5"/></svg>Update</button></div>
-        <div class="stat-value">${u.fmtRM(me.cash)}</div><div class="stat-sub">(you update this)</div></div>
-      <div class="cb-cell"><div class="stat-label">Bills (${CASH_DAYS}d)</div><div class="stat-value">${u.fmtRM(-bills.reduce((n, e) => n + e.amount, 0))}</div><div class="stat-sub">${bills.length} ${bills.length === 1 ? 'bill' : 'bills'}</div></div>
-      <div class="cb-cell"><div class="stat-label">Lowest projected balance</div><div class="stat-value${outlook.lowest < 0 ? ' cb-neg' : ''}">${u.fmtRM(outlook.lowest)}</div><div class="stat-sub">on ${u.fmtDate(outlook.lowestDate)} · safety buffer ${u.fmtRM(me.safetyBuffer)}</div></div>
+      <div class="cb-cell"><div class="stat-label">Cash in bank</div><div class="stat-value">${u.fmtRM(me.cash)}</div><div class="stat-sub">(you update this)</div>
+        <button type="button" class="cb-link" id="edit-cash"><span>Update balance</span><span aria-hidden="true">→</span></button></div>
+      <div class="cb-cell"><div class="stat-label">Bills (${CASH_DAYS}d)</div><div class="stat-value">${u.fmtRM(-bills.reduce((n, e) => n + e.amount, 0))}</div><div class="stat-sub">${bills.length} ${bills.length === 1 ? 'bill' : 'bills'}</div>
+        <a class="cb-link" href="#payables" data-open-tab="payables"><span>View payables</span><span aria-hidden="true">→</span></a></div>
+      <div class="cb-cell"><div class="stat-label">Lowest projected balance</div><div class="stat-value${outlook.lowest < 0 ? ' cb-neg' : ''}">${u.fmtRM(outlook.lowest)}</div><div class="stat-sub">on ${u.fmtDate(outlook.lowestDate)} · safety buffer ${u.fmtRM(me.safetyBuffer)}</div>
+        <a class="cb-link" ${canForecast ? 'href="analytics.html"' : 'href="#forecast" data-open-tab="forecast" title="Forecast is a Premium feature"'}><span>View cash forecast</span>${canForecast ? '' : LOCK_ICON}<span aria-hidden="true">→</span></a></div>
       <div class="cb-cell cb-status-cell"><div class="cb-status ${status[0]}" role="status">${status[1]}<span>${status[2]}</span></div></div>
     </div>
 
@@ -296,6 +301,12 @@ function renderCash() {
     <p class="small muted cb-foot">Mark a payment as confirmed only when the customer has committed to the date. The cash check ignores unconfirmed payments.</p>`;
   panel('cash').querySelector('.cb-strip').scrollLeft = stripScroll;
 
+  // Links to another tab: Payables, and on the Free plan the locked Forecast tab with its Premium upgrade prompt.
+  panel('cash').querySelectorAll('[data-open-tab]').forEach((a) => a.addEventListener('click', (e) => {
+    e.preventDefault();
+    const tab = document.querySelector(`[data-tab="${a.dataset.openTab}"]`);
+    tab.click(); tab.focus();
+  }));
   document.getElementById('edit-cash').addEventListener('click', async () => {
     const v = await ui.modal({ title: 'Update cash balance', body: `<div class="field"><label for="cash-in">Cash in bank today (RM)</label><input id="cash-in" type="number" min="0" step="0.01" value="${me.cash}"></div>`, actions: [{ label: 'Cancel', cls: 'secondary', value: null }, { label: 'Save', collect: (m) => m.querySelector('#cash-in').value }] });
     if (v == null || v === '' || isNaN(Number(v)) || Number(v) < 0) return;

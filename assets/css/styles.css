@@ -573,11 +573,14 @@ body.landing { position: relative; background: #fff; }
 .cb-cell + .cb-cell { border-left: 1px solid var(--line); }
 .cb-cell .stat-value { font-size: 1.55rem; margin-top: 4px; }
 .cb-cell .stat-value.cb-neg { color: var(--red); }
-.cb-cell .stat-sub { font-size: .85rem; }
-.cb-update { display: inline-flex; align-items: center; gap: 5px; margin: -4px 0; border: 0; border-radius: 8px; padding: 4px 10px; font: inherit; font-size: .8rem; font-weight: 600; color: var(--blue); background: var(--blue-soft); cursor: pointer; }
-.cb-update:hover { background: #DBEAFE; }
-.cb-update svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
-.cb-status-cell { display: flex; align-items: center; }
+.cb-cell .stat-sub { margin-bottom: 6px; font-size: .85rem; }
+/* One link per cell, pushed to the bottom so the three sit on the same line. */
+.cb-cell { display: flex; flex-direction: column; align-items: flex-start; }
+.cb-link { display: inline-flex; align-items: center; gap: 6px; margin-top: auto; border: 0; padding: 0; font: inherit; font-size: .85rem; font-weight: 600; color: var(--blue); background: none; text-align: left; text-decoration: none; cursor: pointer; }
+.cb-link:hover > span:not([aria-hidden]) { text-decoration: underline; }
+.cb-link:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; border-radius: 4px; }
+.cb-lock { flex: none; width: 14px; height: 14px; fill: none; stroke: var(--muted); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.cb-status-cell { flex-direction: row; align-items: center; }
 .cb-status { display: flex; align-items: center; gap: 8px; width: 100%; padding: 10px 14px; border: 1px solid; border-radius: 16px; font-size: .88rem; font-weight: 600; line-height: 1.35; }
 .cb-status.red { color: #B91C1C; background: var(--red-soft); border-color: #FECACA; }
 .cb-status.amber { color: #92400E; background: var(--amber-soft); border-color: #FDE68A; }
