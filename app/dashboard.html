@@ -186,30 +186,116 @@ function renderCredits() {
 }
 
 /* ---------------- Cash tab ---------------- */
+const CASH_DAYS = 30;
+const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const dayTitle = (iso) => { const [y, m, d] = iso.split('-').map(Number); return `${DAY_NAMES[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]}, ${u.fmtDate(iso)}`; };
+const dayShort = (iso) => u.fmtDate(iso).slice(0, 5);
+const signedRM = (n) => (n > 0 ? '+' : '') + u.fmtRM(n);
+const WARN_ICON = '<svg class="cb-warn" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 2.5 20h19L12 3.5Z"/><path d="M12 10v4.5M12 17.4v.1"/></svg>';
+const OK_ICON = '<svg class="cb-warn" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12.3 2.8 2.7L16 9.5"/></svg>';
+let cashDays = []; // what each box in the 30-day strip shows on hover or tap
+
 function renderCash() {
-  const end = u.addDays(T, 30);
-  const ev = S.cashEvents(me.id, null).filter((e) => e.date >= T && e.date <= end).sort((a, b) => (a.date < b.date ? -1 : 1));
-  const outlook = TC.cashCheck.run({ cash: me.cash, payment: 0, today: T, endDate: end, buffer: me.safetyBuffer, events: S.cashEvents(me.id, null) });
-  const bills = ev.filter((e) => e.amount < 0);
-  const rcv = S.db().receivables.filter((r) => r.smeId === me.id).sort((a, b) => (a.dueDate < b.dueDate ? -1 : 1));
-  const level = outlook.level === 'red' ? 'danger' : outlook.level === 'amber' ? 'warn' : 'ok';
+  const end = u.addDays(T, CASH_DAYS);
+  const buffer = Number(me.safetyBuffer) || 0;
+  const inRange = (e) => e.date >= T && e.date <= end;
+  const events = S.cashEvents(me.id, null);
+  const outlook = TC.cashCheck.run({ cash: me.cash, payment: 0, today: T, endDate: end, buffer: me.safetyBuffer, events });
+  const bills = events.filter((e) => inRange(e) && e.amount < 0);
+
+  // Every bill and customer payment in the 30 days. Unconfirmed payments are listed but never counted.
+  const payments = S.db().receivables.filter((r) => r.smeId === me.id)
+    .map((r) => ({ date: r.dueDate, amount: r.amount, name: r.customer, ref: r.ref, rcv: r.id, counted: r.confirmed }));
+  // Same order as the cash check: day by day, money in first, then that day's bills.
+  const items = payments.filter(inRange).concat(bills.map((e) => ({ date: e.date, amount: e.amount, name: e.name, ref: e.ref, counted: true })))
+    .sort((a, b) => (a.date !== b.date ? (a.date < b.date ? -1 : 1) : (b.amount > 0) - (a.amount > 0)));
+  let running = me.cash, firstShort = null, lowestItem = null;
+  items.forEach((it) => {
+    if (it.counted) running += it.amount;
+    it.after = TC.rules.round2(running);
+    if (!firstShort && me.cash >= 0 && it.after < 0) firstShort = it;
+    if (it.counted && it.date === outlook.lowestDate && it.after === outlook.lowest) lowestItem = it;
+  });
+
+  const levelOf = (balance) => (balance < 0 ? 'red' : balance < buffer ? 'amber' : 'green');
+  const firstAmber = outlook.series.find((p) => p.balance < buffer);
+  const status = outlook.level === 'red' ? ['red', WARN_ICON, me.cash >= 0 && firstShort ? `Cash runs out on ${u.fmtDate(firstShort.date)} (${u.esc(firstShort.name)})` : 'Your cash is already below zero']
+    : outlook.level === 'amber' ? ['amber', WARN_ICON, `Below safety buffer from ${u.fmtDate(firstAmber ? firstAmber.date : outlook.lowestDate)}`]
+      : ['green', OK_ICON, `No shortfall in the next ${CASH_DAYS} days`];
+
+  /* 30-day strip */
+  const LEVEL_TEXT = { green: 'At or above safety buffer', amber: 'Below safety buffer', red: 'Below zero' };
+  cashDays = outlook.series.map((p) => ({ date: p.date, level: levelOf(p.balance), items: items.filter((it) => it.date === p.date) }));
+  // Bars: each day's counted money in (up from the middle) and out (down), on one scale. The biggest fills its half of the box.
+  const flow = (d, sign) => d.items.reduce((n, it) => n + (it.counted && it.amount * sign > 0 ? it.amount * sign : 0), 0);
+  const biggest = Math.max(1, ...cashDays.map((d) => Math.max(flow(d, 1), flow(d, -1))));
+  const bar = (d, cls, sign) => { const v = flow(d, sign); return v ? `<span class="cb-bar ${cls}" style="height:${((v / biggest) * 50).toFixed(1)}%"></span>` : ''; };
+  const bars = (d) => { const b = bar(d, 'in', 1) + bar(d, 'out', -1); return b ? `<span class="cb-bars" aria-hidden="true">${b}</span>` : ''; };
+  const strip = cashDays.map((d, i) => {
+    const isLow = outlook.level !== 'ok' && d.date === outlook.lowestDate, isToday = d.date === T; // lowest day is flagged only when it's a problem
+    const label = [dayTitle(d.date), isToday && 'Today', LEVEL_TEXT[d.level], isLow && 'Lowest day'].filter(Boolean).join(' · ');
+    return `<div class="cb-day"><span class="cb-day-date" aria-hidden="true">${dayShort(d.date)}</span>
+      <button type="button" class="cb-box ${d.level}${isLow ? ' low' : ''}${isToday ? ' today' : ''}" data-day="${i}" tabindex="${i ? -1 : 0}" aria-label="${label}">${bars(d)}${isLow ? `<span class="cb-flag">${WARN_ICON}</span>` : ''}</button></div>`;
+  }).join('');
+
+  /* Columns: two weeks counted from today, then the rest of the 30 days */
+  const itemRow = (it) => {
+    const isPay = it.amount > 0;
+    const notes = (it === firstShort ? `<div class="cb-note red">${WARN_ICON}<span>Cash runs out here: ${u.fmtRM(it.after)}</span></div>` : '')
+      + (it === lowestItem && outlook.level !== 'ok' ? `<div class="cb-note ${levelOf(it.after)}"><span>Lowest point: ${u.fmtRM(it.after)}</span></div>` : '');
+    // "(demo)" moves from the name to the grey line. Company names (rows with a reference) are never translated.
+    const name = it.name.replace(/ \(demo\)$/, '');
+    const small = u.esc(it.ref || 'Bill') + (name !== it.name ? ' · demo' : '');
+    return `<li class="cb-item${it.counted ? '' : ' off'}">
+      <div class="cb-row"><span class="cb-date">${dayShort(it.date)}</span>
+        <div class="cb-what"><div class="cb-name" title="${u.esc(it.name)}"${it.ref ? ' data-no-i18n' : ''}>${u.esc(name)}</div><div class="cb-ref">${small}</div></div>
+        <div class="cb-side"><div class="cb-amt ${isPay ? 'in' : 'out'}">${signedRM(it.amount)}</div>${it.counted ? '' : '<div class="cb-ref">Not counted</div>'}</div>
+        <span class="cb-spot">${isPay ? `<label class="switch cb-toggle" title="Counted in the cash check"><input type="checkbox" data-rcv="${it.rcv}" aria-label="Counted in the cash check" ${it.counted ? 'checked' : ''}></label>` : ''}</span></div>
+      ${notes}</li>`;
+  };
+  const weeks = [['This week', 0, 6], ['Next week', 7, 13], ['Later', 14, CASH_DAYS]].map(([title, from, to]) => {
+    const days = cashDays.slice(from, to + 1);
+    const list = days.flatMap((d) => d.items);
+    const net = TC.rules.round2(list.reduce((n, it) => n + (it.counted ? it.amount : 0), 0));
+    const level = days.some((d) => d.level === 'red') ? 'red' : days.some((d) => d.level === 'amber') ? 'amber' : '';
+    return `<section class="cb-week ${level}">
+      <div class="cb-week-head">
+        <div class="cb-line"><h3>${title}</h3><span class="chip">${list.length} ${list.length === 1 ? 'item' : 'items'}</span></div>
+        <div class="cb-range">${dayShort(days[0].date)} – ${dayShort(days[days.length - 1].date)}</div>
+        <div class="cb-line"><span class="cb-net">Net ${signedRM(net)}</span>${level ? `<span class="cb-pill ${level}">${level === 'red' ? 'Shortfall' : 'Below buffer'}</span>` : ''}</div>
+      </div>
+      ${list.length ? `<ul class="cb-items">${list.map(itemRow).join('')}</ul>` : '<div class="cb-none">No bills or payments.</div>'}
+    </section>`;
+  }).join('');
+
+  const oldStrip = panel('cash').querySelector('.cb-strip');
+  const stripScroll = oldStrip ? oldStrip.scrollLeft : 0;
+  hideDay();
   panel('cash').innerHTML = `
-    <div class="grid grid-3">
-      <div class="card"><div class="stat-label">Cash in bank (you update this)</div><div class="stat-value">${u.fmtRM(me.cash)}</div>
-        <button class="btn ghost sm" id="edit-cash" style="margin-top:6px;padding-left:0">Update cash balance</button></div>
-      <div class="card"><div class="stat-label">Bills in the next 30 days</div><div class="stat-value">${u.fmtRM(-bills.reduce((n, e) => n + e.amount, 0))}</div><div class="stat-sub">${bills.length} bills</div></div>
-      <div class="card"><div class="stat-label">Lowest projected balance (30 days)</div><div class="stat-value" style="color:${outlook.lowest < 0 ? 'var(--red)' : 'var(--text)'}">${u.fmtRM(outlook.lowest)}</div><div class="stat-sub">on ${u.fmtDate(outlook.lowestDate)} · safety buffer ${u.fmtRM(me.safetyBuffer)}</div></div>
+    <div class="card cb-summary">
+      <div class="cb-cell"><div class="cb-line"><span class="stat-label">Cash in bank</span><button type="button" class="cb-update" id="edit-cash"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4L3.5 9.5M3.5 4.5v5h5M4 13a8 8 0 0 0 14.3 4l2.2-2.5M20.5 19.5v-5h-5"/></svg>Update</button></div>
+        <div class="stat-value">${u.fmtRM(me.cash)}</div><div class="stat-sub">(you update this)</div></div>
+      <div class="cb-cell"><div class="stat-label">Bills (${CASH_DAYS}d)</div><div class="stat-value">${u.fmtRM(-bills.reduce((n, e) => n + e.amount, 0))}</div><div class="stat-sub">${bills.length} ${bills.length === 1 ? 'bill' : 'bills'}</div></div>
+      <div class="cb-cell"><div class="stat-label">Lowest projected balance</div><div class="stat-value${outlook.lowest < 0 ? ' cb-neg' : ''}">${u.fmtRM(outlook.lowest)}</div><div class="stat-sub">on ${u.fmtDate(outlook.lowestDate)} · safety buffer ${u.fmtRM(me.safetyBuffer)}</div></div>
+      <div class="cb-cell cb-status-cell"><div class="cb-status ${status[0]}" role="status">${status[1]}<span>${status[2]}</span></div></div>
     </div>
-    <div class="alert ${level}" style="margin-top:16px">${outlook.level === 'ok' ? 'No cash shortfall expected in the next 30 days.' : outlook.level === 'red' ? `You're projected to be ${u.fmtRM(-outlook.lowest)} short on ${u.fmtDate(outlook.lowestDate)}${outlook.lowestLabel ? ' when your ' + u.esc(outlook.lowestLabel) + ' is due' : ''}.` : `Your cash dips to ${u.fmtRM(outlook.lowest)} on ${u.fmtDate(outlook.lowestDate)}, below your safety buffer.`} <span class="muted small">Only customer payments marked confirmed are counted.</span></div>
-    <div class="grid grid-2" style="margin-top:16px;align-items:start">
-      <div><h3>Upcoming bills</h3><div class="table-wrap"><table><thead><tr><th>Due</th><th>Bill</th><th class="num">Amount</th></tr></thead><tbody>
-        ${bills.map((e) => `<tr><td>${u.fmtDate(e.date)}</td><td>${u.esc(e.name)}${e.ref ? ' <span class="muted small">' + u.esc(e.ref) + '</span>' : ''}</td><td class="num">${u.fmtRM(-e.amount)}</td></tr>`).join('') || '<tr><td colspan="3" class="empty">No bills in the next 30 days.</td></tr>'}
-      </tbody></table></div></div>
-      <div><h3>Customer payments coming in</h3><div class="table-wrap"><table><thead><tr><th>Expected</th><th>From</th><th class="num">Amount</th><th>Confirmed?</th></tr></thead><tbody>
-        ${rcv.map((r) => `<tr><td>${u.fmtDate(r.dueDate)}</td><td>${u.esc(r.customer)}<div class="small muted">${u.esc(r.ref)}</div></td><td class="num">${u.fmtRM(r.amount)}</td><td><label class="switch"><input type="checkbox" data-rcv="${r.id}" ${r.confirmed ? 'checked' : ''}></label></td></tr>`).join('') || '<tr><td colspan="4" class="empty">No customer payments recorded.</td></tr>'}
-      </tbody></table></div>
-      <p class="small muted">Mark a payment as confirmed only when the customer has committed to the date. The cash check ignores unconfirmed payments.</p></div>
-    </div>`;
+
+    <div class="card cb-cal">
+      <h3>30-day cash flow calendar</h3>
+      <div class="cb-strip">${strip}</div>
+      <div class="cb-legend">
+        <span><i class="cb-key in"></i><span>Money in</span></span>
+        <span><i class="cb-key out"></i><span>Money out</span></span>
+        <span><i class="cb-key amber"></i><span>Below safety buffer</span></span>
+        <span><i class="cb-key red"></i><span>Below zero</span></span>
+        <span><i class="cb-key today"></i><span>Today</span></span>
+      </div>
+    </div>
+
+    <div class="cb-weeks">${weeks}</div>
+    <p class="small muted cb-foot">Mark a payment as confirmed only when the customer has committed to the date. The cash check ignores unconfirmed payments.</p>`;
+  panel('cash').querySelector('.cb-strip').scrollLeft = stripScroll;
+
   document.getElementById('edit-cash').addEventListener('click', async () => {
     const v = await ui.modal({ title: 'Update cash balance', body: `<div class="field"><label for="cash-in">Cash in bank today (RM)</label><input id="cash-in" type="number" min="0" step="0.01" value="${me.cash}"></div>`, actions: [{ label: 'Cancel', cls: 'secondary', value: null }, { label: 'Save', collect: (m) => m.querySelector('#cash-in').value }] });
     if (v == null || v === '' || isNaN(Number(v)) || Number(v) < 0) return;
@@ -217,9 +303,53 @@ function renderCash() {
   });
   panel('cash').querySelectorAll('[data-rcv]').forEach((c) => c.addEventListener('change', () => {
     S.db().receivables.find((r) => r.id === c.dataset.rcv).confirmed = c.checked; S.save(); renderCash();
+    panel('cash').querySelector(`[data-rcv="${c.dataset.rcv}"]`).focus({ preventScroll: true });
   }));
 }
 
+/* Hover, tap or arrow keys on the 30-day strip: that day's bills and payments. */
+const dayTip = document.createElement('div');
+dayTip.className = 'chart-tip'; dayTip.hidden = true; dayTip.setAttribute('role', 'status');
+document.body.appendChild(dayTip);
+let dayBox = null;
+function placeDay() {
+  const r = dayBox.getBoundingClientRect(), s = dayBox.closest('.cb-strip').getBoundingClientRect();
+  if (r.right < s.left + 4 || r.left > s.right - 4) { hideDay(); return; } // scrolled out of the strip
+  const left = Math.min(r.left + r.width / 2 - dayTip.offsetWidth / 2, window.innerWidth - dayTip.offsetWidth - 8);
+  const above = r.top - dayTip.offsetHeight - 26;
+  dayTip.style.left = `${Math.max(8, left)}px`;
+  dayTip.style.top = `${above > 8 ? above : r.bottom + 8}px`;
+}
+function showDay(box) {
+  const d = cashDays[Number(box.dataset.day)];
+  dayBox = box;
+  dayTip.innerHTML = `<div class="ct-title">${dayTitle(d.date)}</div>` + (d.items.length
+    ? `<ul class="ct-items">${d.items.map((it) => `<li${it.counted ? '' : ' class="cb-tip-off"'}><b class="${it.amount > 0 ? 'in' : 'out'}">${signedRM(it.amount)}</b> <span>${u.esc(it.name)}</span>${it.ref ? ` <span>${u.esc(it.ref)}</span>` : ''}${it.counted ? '' : ' <span class="chip grey">Not counted</span>'}</li>`).join('')}</ul>`
+    : '<div class="ct-row"><span>No bills or payments.</span></div>');
+  dayTip.hidden = false;
+  placeDay();
+}
+function hideDay() { dayBox = null; dayTip.hidden = true; }
+const boxAt = (e) => (e.target.closest ? e.target.closest('.cb-box') : null);
+panel('cash').addEventListener('pointerover', (e) => { const b = boxAt(e); if (b && e.pointerType === 'mouse') showDay(b); });
+panel('cash').addEventListener('pointerout', (e) => { if (boxAt(e) && e.pointerType === 'mouse') hideDay(); });
+panel('cash').addEventListener('click', (e) => { const b = boxAt(e); if (b) showDay(b); });
+panel('cash').addEventListener('focusin', (e) => { const b = boxAt(e); if (b) showDay(b); });
+panel('cash').addEventListener('focusout', (e) => { if (boxAt(e)) hideDay(); });
+panel('cash').addEventListener('keydown', (e) => {
+  const b = boxAt(e);
+  if (!b) return;
+  if (e.key === 'Escape') { hideDay(); return; }
+  const i = Number(b.dataset.day), last = cashDays.length - 1;
+  const to = { ArrowRight: Math.min(last, i + 1), ArrowLeft: Math.max(0, i - 1), Home: 0, End: last }[e.key];
+  if (to === undefined) return;
+  e.preventDefault();
+  const next = panel('cash').querySelector(`[data-day="${to}"]`);
+  b.tabIndex = -1; next.tabIndex = 0; next.focus();
+});
+document.addEventListener('pointerdown', (e) => { if (dayBox && !boxAt(e)) hideDay(); });
+window.addEventListener('scroll', () => { if (dayBox) placeDay(); }, { passive: true, capture: true });
+window.addEventListener('resize', hideDay);
 /* ---------------- Payables tab ---------------- */
 function renderPayables(showAll) {
   const invs = S.invoicesForSme(me.id).filter((i) => showAll || (S.remaining(i) > 0 && !i.rejected)).sort((a, b) => (a.dueDate < b.dueDate ? -1 : 1));

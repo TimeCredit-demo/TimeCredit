@@ -564,3 +564,106 @@ body.landing { position: relative; background: #fff; }
 .plan-pop-price { font-size: 1.6rem; font-weight: 800; color: var(--text); }
 .plan-pop-price small { font-size: .85rem; color: var(--muted); font-weight: 500; }
 .plan-pop-list { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+/* ---------- SME dashboard: Cash balance tab (app/dashboard.html) ---------- */
+.cb-warn { flex: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.cb-line { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+/* Summary: one card, cells split by dividers. */
+.cb-summary { display: grid; grid-template-columns: 1.15fr .9fr 1.35fr 1.1fr; padding: 20px 0; }
+.cb-cell { padding: 0 20px; min-width: 0; }
+.cb-cell + .cb-cell { border-left: 1px solid var(--line); }
+.cb-cell .stat-value { font-size: 1.55rem; margin-top: 4px; }
+.cb-cell .stat-value.cb-neg { color: var(--red); }
+.cb-cell .stat-sub { font-size: .85rem; }
+.cb-update { display: inline-flex; align-items: center; gap: 5px; margin: -4px 0; border: 0; border-radius: 8px; padding: 4px 10px; font: inherit; font-size: .8rem; font-weight: 600; color: var(--blue); background: var(--blue-soft); cursor: pointer; }
+.cb-update:hover { background: #DBEAFE; }
+.cb-update svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.cb-status-cell { display: flex; align-items: center; }
+.cb-status { display: flex; align-items: center; gap: 8px; width: 100%; padding: 10px 14px; border: 1px solid; border-radius: 16px; font-size: .88rem; font-weight: 600; line-height: 1.35; }
+.cb-status.red { color: #B91C1C; background: var(--red-soft); border-color: #FECACA; }
+.cb-status.amber { color: #92400E; background: var(--amber-soft); border-color: #FDE68A; }
+.cb-status.green { color: #166534; background: var(--green-soft); border-color: #BBF7D0; }
+/* 30-day strip */
+.cb-cal { margin-top: 16px; }
+.cb-cal h3 { margin-bottom: 10px; }
+.cb-strip { display: flex; gap: 4px; overflow-x: auto; padding: 4px 3px 8px; margin: 0 -3px; }
+.cb-day { flex: 1 0 28px; min-width: 0; text-align: center; }
+.cb-day-date { display: block; margin-bottom: 6px; font-size: .66rem; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.cb-box { position: relative; display: flex; align-items: center; justify-content: center; width: 100%; height: 52px; padding: 0; border: 1px solid; border-radius: 8px; cursor: pointer; font: inherit; }
+.cb-box.green { background: #F1F5F9; border-color: var(--line); }
+.cb-box.amber, .cb-key.amber { background: #FEF3C7; border-color: #FCD34D; color: #B45309; }
+.cb-box.red, .cb-key.red { background: #FECACA; border-color: #FCA5A5; color: #B91C1C; }
+.cb-box.low.amber { border-color: var(--amber); }
+.cb-box.low.red { border-color: var(--red); }
+/* Lowest day: a small warning badge on the box's top corner, clear of the bars. */
+.cb-flag { position: absolute; top: -7px; right: -5px; display: flex; align-items: center; justify-content: center; width: 18px; height: 18px; border: 2px solid #fff; border-radius: 50%; color: #fff; background: var(--red); }
+.cb-box.amber .cb-flag { background: #B45309; }
+.cb-flag .cb-warn { width: 10px; height: 10px; margin-top: -1px; stroke-width: 3; }
+/* Money in (up) and out (down) from the middle line. */
+.cb-bars { position: absolute; inset: 3px 0; }
+.cb-bars::before { content: ""; position: absolute; left: 5px; right: 5px; top: 50%; height: 1px; margin-top: -.5px; background: rgba(15, 23, 42, .18); }
+.cb-bar { position: absolute; left: 50%; width: 14px; min-height: 7px; margin-left: -7px; }
+.cb-bar.in { bottom: 50%; border-radius: 3px 3px 0 0; background: var(--green); }
+.cb-bar.out { top: 50%; border-radius: 0 0 3px 3px; background: var(--red); }
+.cb-box:hover { filter: brightness(.95); }
+.cb-box.today { box-shadow: 0 0 0 2px var(--blue); }
+.cb-box:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+.cb-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 6px; font-size: .8rem; color: var(--muted); }
+.cb-legend > span { display: inline-flex; align-items: center; gap: 6px; }
+.cb-key { flex: none; width: 13px; height: 13px; border: 1px solid; border-radius: 4px; }
+.cb-key.in, .cb-key.out { width: 7px; border: 0; border-radius: 2px; background: var(--green); }
+.cb-key.out { background: var(--red); }
+.cb-key.today { border: 2px solid var(--blue); background: #fff; }
+.cb-tip-off b, .cb-tip-off > span:not(.chip) { opacity: .65; }
+/* Week columns */
+.cb-weeks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 16px; }
+.cb-week { display: flex; flex-direction: column; min-width: 0; padding: 14px; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; box-shadow: var(--shadow); }
+.cb-week.red { background: var(--red-soft); border-color: #FECACA; }
+.cb-week.amber { background: var(--amber-soft); border-color: #FDE68A; }
+.cb-week-head { padding-bottom: 10px; border-bottom: 1px solid rgba(15, 23, 42, .1); }
+.cb-week-head h3 { margin: 0; font-size: 1.05rem; }
+.cb-range { font-size: .85rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.cb-range + .cb-line { min-height: 26px; margin-top: 4px; flex-wrap: wrap; gap: 4px 8px; }
+.cb-net { font-size: .78rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.cb-amt.out { color: var(--red); }
+.cb-amt.in { color: #15803D; }
+.cb-pill { padding: 2px 9px; border-radius: 999px; font-size: .75rem; font-weight: 700; white-space: nowrap; color: #fff; background: var(--red); }
+.cb-pill.amber { color: #78350F; background: #FDE68A; }
+.cb-items { list-style: none; margin: 0; padding: 0; }
+/* One two-line row per bill or payment, split by thin dividers: date | name + grey line | amount | toggle spot (empty for bills) */
+.cb-item { padding: 12px 0; }
+.cb-item + .cb-item { border-top: 1px solid rgba(15, 23, 42, .08); }
+.cb-item:last-child { padding-bottom: 0; }
+.cb-row { display: flex; align-items: center; gap: 10px; }
+.cb-what { flex: 1; min-width: 0; }
+.cb-date { flex: none; width: 36px; font-size: .82rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.cb-side { flex: none; text-align: right; }
+.cb-spot { flex: none; display: flex; align-items: center; width: 32px; }
+.cb-amt { font-size: .9rem; font-weight: 600; line-height: 1.35; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.cb-name { font-size: .9rem; font-weight: 500; line-height: 1.35; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cb-ref { font-size: .78rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cb-toggle { flex: none; margin: -6px 0; padding: 6px 0; }
+.cb-toggle input { width: 32px; height: 18px; margin: 0; }
+.cb-toggle input::after { width: 12px; height: 12px; }
+.cb-toggle input:checked::after { left: 17px; }
+.cb-item.off .cb-amt, .cb-item.off .cb-name { color: var(--muted); }
+.cb-note { display: flex; align-items: center; gap: 6px; margin-top: 8px; padding: 6px 9px; border-radius: 7px; font-size: .8rem; font-weight: 600; line-height: 1.35; }
+.cb-note.red { color: #B91C1C; background: #FEE2E2; }
+.cb-note.amber { color: #92400E; background: #FEF3C7; }
+.cb-none { padding: 14px 0; text-align: center; font-size: .88rem; color: var(--muted); }
+.cb-foot { margin: 14px 0 0; }
+@media (max-width: 1000px) {
+  .cb-summary { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .cb-cell { padding: 0 16px; }
+  .cb-cell .stat-value { font-size: 1.35rem; }
+  .cb-cell.cb-status-cell { grid-column: 1 / -1; margin-top: 16px; border-left: 0; }
+  .cb-weeks { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 700px) {
+  .cb-summary { grid-template-columns: minmax(0, 1fr); padding: 4px 0 16px; }
+  .cb-cell { padding: 14px 16px; }
+  .cb-cell + .cb-cell { border-left: 0; border-top: 1px solid var(--line); }
+  .cb-cell.cb-status-cell { margin-top: 0; padding-bottom: 0; }
+  .cb-cal { padding: 16px; }
+  .cb-day { flex-basis: 36px; }
+  .cb-box { height: 56px; }
+}
